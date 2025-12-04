@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>DuPont Analysis · Guess the Company Quiz (Offline Version)</title>
+  <style>
+    :root {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background-color: #f5f5f7;
+      color: #111827;
+    }
+    body {
+      margin: 0;
+      padding: 0;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      min-height: 100vh;
+    }
+    .app {
+      max-width: 900px;
+      width: 100%;
+      margin: 32px 16px;
+      background: #ffffff;
+      border-radius: 18px;
+      box-shadow: 0 12px 30px rgba(15, 23, 42, 0.12);
+      padding: 24px 28px 32px;
+      box-sizing: border-box;
+    }
+    h1 {
+      margin-top: 0;
+      margin-bottom: 4px;
+      font-size: 26px;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+    }
+    .subtitle {
+      margin-bottom: 18px;
+      color: #6b7280;
+      font-size: 14px;
+    }
+    .question-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background-color: #eef2ff;
+      color: #4338ca;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .metrics-card {
+      margin-top: 8px;
+      margin-bottom: 20px;
+      padding: 16px 18px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, #eff6ff, #ede9fe);
+      border: 1px solid rgba(129, 140, 248, 0.4);
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+    .metric-item {
+      padding: 10px 12px;
+      border-radius: 12px;
+      background-color: rgba(255, 255, 255, 0.7);
+      backdrop-filter: blur(4px);
+    }
+    .metric-label {
+      font-size: 11px;
+      color: #6b7280;
+      margin-bottom: 4px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .metric-value {
+      font-size: 18px;
+      font-weight: 700;
+    }
+    .question-text {
+      margin-bottom: 10px;
+      font-size: 15px;
+      font-weight: 500;
+    }
+    .question-hint {
+      margin-bottom: 16px;
+      font-size: 13px;
+      color: #6b7280;
+    }
+    .options {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .option-card {
+      display: flex;
+      flex-direction: column;
+      border-radius: 14px;
+      border: 1px solid #e5e7eb;
+      padding: 10px 12px 12px;
+      cursor: pointer;
+      background-color: #ffffff;
+      transition: all 0.15s ease-in-out;
+    }
+    .option-card:hover {
+      box-shadow: 0 8px 18px rgba(148, 163, 184, 0.28);
+      transform: translateY(-1px);
+      border-color: #6366f1;
+    }
+    .option-card.selected {
+      border-color: #4f46e5;
+      box-shadow: 0 0 0 2px rgba(79, 70, 229, 0.18);
+    }
+    .company-name {
+      font-size: 14px;
+      font-weight: 600;
+      margin-bottom: 2px;
+    }
+    .company-industry {
+      font-size: 12px;
+      color: #6b7280;
+      margin-bottom: 6px;
+    }
+    .company-logo {
+      width: 50px;
+      height: 50px;
+      object-fit: contain;
+      border-radius: 12px;
+      border: 1px solid #e5e7eb;
+      background-color: #f9fafb;
+      padding: 6px;
+    }
+    .buttons-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    button {
+      border-radius: 999px;
+      border: none;
+      padding: 8px 16px;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+    .btn-primary {
+      background-color: #4f46e5;
+      color: white;
+    }
+    .btn-secondary {
+      background-color: #e5e7eb;
+      color: #374151;
+    }
+    .result-box {
+      border-radius: 14px;
+      padding: 12px 14px;
+      font-size: 13px;
+      line-height: 1.5;
+      margin-top: 6px;
+      border: 1px solid transparent;
+      display: none;
+    }
+    .result-correct {
+      background-color: #ecfdf3;
+      border-color: #22c55e;
+      color: #166534;
+    }
+    .result-wrong {
+      background-color: #fef2f2;
+      border-color: #ef4444;
+      color: #991b1b;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="app">
+    <h1>DuPont Analysis · Guess the Company (Offline)</h1>
+    <div class="subtitle">
+      Each question gives you a company's <strong>Profit Margin</strong>, 
+      <strong>Asset Turnover</strong>, and <strong>Equity Multiplier</strong>.
+    </div>
+
+    <div class="question-header">
+      <div class="badge" id="question-counter">Question 1 / 3</div>
+      <div id="score-text" style="font-size:13px;color:#6b7280;">Score: 0 / 0</div>
+    </div>
+
+    <div class="metrics-card">
+      <div class="metric-item">
+        <div class="metric-label">Profit Margin</div>
+        <div class="metric-value" id="metric-margin">—</div>
+      </div>
+      <div class="metric-item">
+        <div class="metric-label">Asset Turnover</div>
+        <div class="metric-value" id="metric-turnover">—</div>
+      </div>
+      <div class="metric-item">
+        <div class="metric-label">Equity Multiplier</div>
+        <div class="metric-value" id="metric-leverage">—</div>
+      </div>
+    </div>
+
+    <div class="question-text" id="question-text">—</div>
+    <div class="question-hint" id="question-hint">—</div>
+
+    <div class="options" id="options-container"></div>
+
+    <div class="buttons-row">
+      <button id="btn-submit" class="btn-primary">Submit Answer</button>
+      <button id="btn-next" class="btn-secondary" disabled>Next ▶</button>
+    </div>
+
+    <div id="result-box" class="result-box">
+      <div id="result-title" style="font-weight:600;margin-bottom:4px;"></div>
+      <div id="result-detail"></div>
+    </div>
+  </div>
+
+  <script>
+    const questions = [
+      {
+        id: 1,
+        metrics: {
+          margin: "2%",
+          turnover: "2.8× / year",
+          leverage: "2.0×",
+        },
+        questionText: "This company has razor-thin margins but extremely high asset turnover. Which company does this resemble?",
+        hint: "Think: who thrives on 'low margin, high volume'?",
+        options: [
+          {
+            name: "Walmart Inc.",
+            industry: "Global retail giant.",
+            logo: "walmart.png",
+          },
+          {
+            name: "JPMorgan Chase & Co.",
+            industry: "Large bank with high leverage and slow turnover.",
+            logo: "jpmorganchase.png",
+          },
+          {
+            name: "Hermès International",
+            industry: "Luxury brand with very high margins.",
+            logo: "hermes.png",
+          },
+        ],
+        correctIndex: 0,
+        explanation: `
+          This profile fits <strong>Walmart</strong>:<br>
+          • Profit Margin ≈ 2% → thin margins<br>
+          • Asset Turnover ≈ 3× → fast-moving inventory<br>
+          • Equity Multiplier ≈ 2× → moderate leverage
+        `,
+      },
+      {
+        id: 2,
+        metrics: {
+          margin: "28%",
+          turnover: "0.5× / year",
+          leverage: "1.6×",
+        },
+        questionText: "Very high profit margin, modest turnover, and low leverage. Which company is this most like?",
+        hint: "A blend of 'luxury-level margins' and 'tech-level cash flow'.",
+        options: [
+          {
+            name: "Apple Inc.",
+            industry: "Consumer tech ecosystem.",
+            logo: "apple.png",
+          },
+          {
+            name: "Walmart Inc.",
+            industry: "Low-margin retailer.",
+            logo: "walmart.png",
+          },
+          {
+            name: "JPMorgan Chase",
+            industry: "High leverage, low turnover.",
+            logo: "jpmorganchase.png",
+          },
+        ],
+        correctIndex: 0,
+        explanation: `
+          This closely resembles <strong>Apple</strong>:<br>
+          • Profit Margin ≈ 25–30%<br>
+          • Asset Turnover ≈ 0.5×<br>
+          • Low leverage → strong balance sheet
+        `,
+      },
+      {
+        id: 3,
+        metrics: {
+          margin: "3%",
+          turnover: "0.4× / year",
+          leverage: "5×",
+        },
+        questionText: "Low margin, slow turnover, but very high leverage. Which heavy-asset industry does this resemble?",
+        hint: "Think of industries that rely on very expensive equipment.",
+        options: [
+          {
+            name: "Delta Air Lines",
+            industry: "Airline: heavy assets, thin margins.",
+            logo: "delta.png",
+          },
+          {
+            name: "Duke Energy",
+            industry: "Utility company with regulated returns.",
+            logo: "duke-energy.png",
+          },
+          {
+            name: "Vanke",
+            industry: "Property developer with slow project cycles.",
+            logo: "vanke.png",
+          },
+        ],
+        correctIndex: 0,
+        explanation: `
+          This profile matches <strong>airlines</strong>:<br>
+          • Low margins<br>
+          • Heavy assets (planes)<br>
+          • High leverage due to financing aircraft fleets
+        `,
+      },
+    ];
+
+    let index = 0;
+    let score = 0;
+    let answered = 0;
+
+    function loadQuestion() {
+      const q = questions[index];
+
+      document.getElementById("question-counter").textContent =
+        `Question ${q.id} / ${questions.length}`;
+
+      document.getElementById("metric-margin").textContent = q.metrics.margin;
+      document.getElementById("metric-turnover").textContent = q.metrics.turnover;
+      document.getElementById("metric-leverage").textContent = q.metrics.leverage;
+
+      document.getElementById("question-text").textContent = q.questionText;
+      document.getElementById("question-hint").textContent = q.hint;
+
+      const container = document.getElementById("options-container");
+      container.innerHTML = "";
+
+      q.options.forEach((opt, i) => {
+        const card = document.createElement("label");
+        card.className = "option-card";
+        card.dataset.index = i;
+
+        card.innerHTML = `
+          <div class="company-name">${opt.name}</div>
+          <div class="company-industry">${opt.industry}</div>
+          <img class="company-logo" src="${opt.logo}">
+        `;
+
+        card.onclick = () => {
+          document.querySelectorAll(".option-card").forEach(x => x.classList.remove("selected"));
+          card.classList.add("selected");
+        };
+
+        container.appendChild(card);
+      });
+
+      document.getElementById("btn-submit").disabled = false;
+      document.getElementById("btn-next").disabled = true;
+      document.getElementById("result-box").style.display = "none";
+    }
+
+    document.getElementById("btn-submit").onclick = () => {
+      const cards = document.querySelectorAll(".option-card");
+      let selected = -1;
+      cards.forEach(c => {
+        if (c.classList.contains("selected")) selected = parseInt(c.dataset.index);
+      });
+
+      if (selected < 0) {
+        alert("Please choose an answer first.");
+        return;
+      }
+
+      const q = questions[index];
+      answered++;
+      if (selected === q.correctIndex) score++;
+
+      const box = document.getElementById("result-box");
+      box.style.display = "block";
+      box.className = "result-box " + (selected === q.correctIndex ? "result-correct" : "result-wrong");
+
+      document.getElementById("result-title").textContent =
+        selected === q.correctIndex ? "✔ Correct!" : `✘ Not quite – correct answer: ${q.options[q.correctIndex].name}`;
+
+      document.getElementById("result-detail").innerHTML = q.explanation;
+
+      document.getElementById("btn-submit").disabled = true;
+      document.getElementById("btn-next").disabled = false;
+
+      if (index === questions.length - 1) {
+        document.getElementById("btn-next").textContent = "Restart 🔁";
+      }
+
+      document.getElementById("score-text").textContent = `Score: ${score} / ${answered}`;
+    };
+
+    document.getElementById("btn-next").onclick = () => {
+      if (index === questions.length - 1) {
+        index = 0;
+        score = 0;
+        answered = 0;
+        document.getElementById("btn-next").textContent = "Next ▶";
+      } else {
+        index++;
+      }
+      document.getElementById("score-text").textContent = `Score: ${score} / ${answered}`;
+      loadQuestion();
+    };
+
+    loadQuestion();
+  </script>
+</body>
+</html>
